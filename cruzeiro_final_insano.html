@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chances do Cruzeiro ir pra Série B</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f5f5f5;
+      color: #1a1a1a;
+    }
+
+    .hero {
+      background: #1a237e;
+      color: #fff;
+      padding: 2.5rem 1.5rem 2rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      background: repeating-linear-gradient(45deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 20px);
+    }
+    .hero-badge {
+      display: inline-block;
+      background: #ef5350;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 14px;
+      border-radius: 20px;
+      letter-spacing: 0.05em;
+      margin-bottom: 1rem;
+      position: relative;
+    }
+    .hero h1 {
+      font-size: clamp(22px, 5vw, 36px);
+      font-weight: 500;
+      line-height: 1.3;
+      position: relative;
+      margin-bottom: 0.5rem;
+    }
+    .hero h1 span { color: #90caf9; }
+    .hero-sub {
+      font-size: 14px;
+      opacity: 0.75;
+      position: relative;
+      margin-top: 0.5rem;
+    }
+    .emoji-big { font-size: 36px; display: block; margin-bottom: 0.5rem; }
+
+    .ticker {
+      background: #ef5350;
+      color: #fff;
+      font-size: 13px;
+      padding: 9px 1rem;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .ticker-inner {
+      display: inline-block;
+      animation: scroll 30s linear infinite;
+    }
+    @keyframes scroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    .container { max-width: 780px; margin: 0 auto; background: #fff; }
+
+    .section { padding: 1.75rem 1.25rem; }
+    .section-title {
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #888;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #e0e0e0;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+      margin-bottom: 1.5rem;
+    }
+    .stat-card {
+      background: #f5f5f5;
+      border-radius: 10px;
+      padding: 1rem;
+      text-align: center;
+    }
+    .stat-label { font-size: 12px; color: #777; margin-bottom: 6px; }
+    .stat-value { font-size: 28px; font-weight: 500; line-height: 1; }
+    .stat-value.danger { color: #ef5350; }
+    .stat-value.warn { color: #ffa726; }
+    .stat-sub { font-size: 11px; color: #aaa; margin-top: 4px; }
+
+    .chance-box {
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 14px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .chance-label { font-size: 14px; color: #555; margin-bottom: 10px; }
+    .chance-bar-track {
+      width: 100%; height: 20px; background: #f0f0f0;
+      border-radius: 10px; overflow: hidden; margin: 10px 0 8px;
+    }
+    .chance-bar-fill { height: 100%; border-radius: 10px; background: #ef5350; }
+    .chance-pct { font-size: 32px; font-weight: 500; color: #ef5350; }
+    .chance-note { font-size: 12px; color: #999; margin-top: 6px; line-height: 1.5; }
+
+    .tabela { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .tabela th {
+      font-size: 11px; font-weight: 500; color: #888;
+      text-transform: uppercase; letter-spacing: 0.05em;
+      padding: 7px 8px; text-align: center;
+      border-bottom: 1px solid #eee;
+    }
+    .tabela th:first-child { text-align: left; }
+    .tabela td {
+      padding: 9px 8px; text-align: center;
+      border-bottom: 1px solid #eee; color: #1a1a1a;
+    }
+    .tabela td:first-child { text-align: left; }
+    .tabela tr.cruzeiro { background: rgba(239,83,80,0.12); font-weight: 600; }
+    .tabela tr.cruzeiro td { color: #c62828; }
+    .tabela tr.z4 { background: rgba(239,83,80,0.05); }
+    .tabela tr.z4 td { color: #ef5350; }
+    .form-dot {
+      display: inline-block; width: 10px; height: 10px;
+      border-radius: 50%; margin: 0 1px;
+    }
+    .form-dot.v { background: #66bb6a; }
+    .form-dot.e { background: #ffa726; }
+    .form-dot.d { background: #ef5350; }
+
+    .jogo-card {
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 10px;
+      padding: 1rem;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .jogo-date { font-size: 12px; color: #777; min-width: 58px; line-height: 1.5; }
+    .jogo-teams { flex: 1; font-size: 14px; text-align: center; color: #1a1a1a; }
+    .jogo-teams strong { color: #ef5350; }
+    .jogo-teams small { display: block; font-size: 11px; color: #999; margin-top: 2px; }
+    .jogo-badge {
+      font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 500;
+      white-space: nowrap;
+    }
+    .jogo-badge.hard { background: rgba(239,83,80,0.12); color: #c62828; }
+    .jogo-badge.ok { background: rgba(102,187,106,0.15); color: #2e7d32; }
+    .jogo-badge.mid { background: rgba(255,167,38,0.15); color: #e65100; }
+
+    .news-item {
+      border-left: 3px solid #ef5350;
+      padding: 0.75rem 1rem;
+      margin-bottom: 10px;
+      background: #fafafa;
+      border-radius: 0 10px 10px 0;
+    }
+    .news-item h3 { font-size: 14px; font-weight: 500; color: #1a1a1a; margin-bottom: 5px; }
+    .news-item p { font-size: 13px; color: #555; line-height: 1.6; }
+    .news-tag {
+      display: inline-block; font-size: 10px; font-weight: 600;
+      background: rgba(239,83,80,0.12); color: #c62828;
+      padding: 2px 8px; border-radius: 10px; margin-bottom: 5px;
+      letter-spacing: 0.04em;
+    }
+
+    .divider { height: 1px; background: #eee; margin: 0 1.25rem; }
+
+    .z4-banner {
+      background: #ef5350;
+      color: #fff;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      padding: 5px;
+    }
+
+    .footer {
+      background: #1a237e;
+      color: rgba(255,255,255,0.65);
+      font-size: 13px;
+      text-align: center;
+      padding: 2rem 1rem;
+    }
+    .footer strong { color: #90caf9; }
+/* Novos estilos para a crise */
+    .tabela-comparativa {
+        width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px;
+    }
+    .tabela-comparativa th { background: #f8f8f8; padding: 10px; text-align: left; border: 1px solid #ddd; color: #888; font-size: 11px; text-transform: uppercase; }
+    .tabela-comparativa td { padding: 10px; border: 1px solid #ddd; vertical-align: top; color: #1a1a1a; }
+    
+    .termometro-container {
+      border: 1px solid #ef5350; background: #fff5f5; border-radius: 14px; padding: 1.25rem; margin-bottom: 1.5rem;
+    }
+  </style>
+
+<style>
+/* === SURRREAL UPGRADE === */
+body {
+  background: radial-gradient(circle at top, #1a237e, #000) !important;
+  overflow-x:hidden;
+}
+
+body::after {
+  content:"";
+  position:fixed;
+  width:200%;
+  height:200%;
+  top:0;
+  left:0;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(255,0,0,0.03),
+    rgba(255,0,0,0.03) 1px,
+    transparent 1px,
+    transparent 6px
+  );
+  animation: glitchBg 8s linear infinite;
+  pointer-events:none;
+}
+
+@keyframes glitchBg {
+  0%{transform:translate(0,0);}
+  50%{transform:translate(-2%,2%);}
+  100%{transform:translate(0,0);}
+}
+
+.hero h1 {
+  animation: glitchText 2s infinite;
+}
+
+@keyframes glitchText {
+  0% {text-shadow:2px 0 red;}
+  50% {text-shadow:-2px 0 cyan;}
+  100% {text-shadow:2px 0 red;}
+}
+
+.stat-card:hover, .jogo-card:hover, .chance-box:hover {
+  transform: scale(1.03);
+  transition:0.3s;
+  box-shadow:0 0 20px rgba(239,83,80,0.4);
+}
+
+button.surreal-btn {
+  background:#ef5350;
+  border:none;
+  padding:10px 15px;
+  border-radius:8px;
+  color:white;
+  cursor:pointer;
+}
+</style>
+
+
+<style>
+/* Estilo dos Fantasmas com Movimento Lateral */
+.ghost {
+  position: fixed;
+  width: 60px;
+  opacity: 0.6;
+  z-index: 999;
+  pointer-events: none;
+}
+
+/* Fantasma da Esquerda: Sobe e desce balançando */
+.ghost.left {
+  left: 5%;
+  animation: floatVariavel 12s ease-in-out infinite;
+}
+
+/* Fantasma da Direita: Começa em tempo diferente e balanço oposto */
+.ghost.right {
+  right: 5%;
+  animation: floatVariavel 15s ease-in-out infinite reverse;
+  animation-delay: 2s;
+}
+
+@keyframes floatVariavel {
+  0% {
+    top: 110%;
+    transform: translateX(0) rotate(0deg);
+  }
+  25% {
+    transform: translateX(30px) rotate(15deg);
+  }
+  50% {
+    transform: translateX(-30px) rotate(-15deg);
+  }
+  75% {
+    transform: translateX(20px) rotate(10deg);
+  }
+  100% {
+    top: -20%;
+    transform: translateX(0) rotate(0deg);
+  }
+}
+</style>
+
+</head>
+<body>
+
+<img src="b.png" class="ghost left">
+<img src="b.png" class="ghost right">
+
+<div class="section">
+    <div class="termometro-container" style="background: #1a1a1a; color: #fff; border-color: #ef5350; text-align: center;">
+        <div class="chance-label" style="color: #ef5350; font-weight: bold; letter-spacing: 2px;">📻 RÁDIO REBAIXAMENTO 9.2 FM</div>
+        
+        <div id="track-name" style="font-size: 14px; margin: 10px 0; color: #90caf9;">Aguardando Play...</div>
+
+        <audio id="playerAudio">
+            <source id="audioSource" src="SUA_MUSICA_1.mp3" type="audio/mpeg">
+        </audio>
+
+        <div style="display: flex; justify-content: center; gap: 20px; margin-top: 15px;">
+            <button onclick="mudarFaixa(-1)" class="surreal-btn" style="padding: 5px 15px;">⏮</button>
+            <button id="btnPlay" onclick="togglePlay()" class="surreal-btn" style="padding: 10px 25px; font-size: 20px;">▶</button>
+            <button onclick="mudarFaixa(1)" class="surreal-btn" style="padding: 5px 15px;">⏭</button>
+        </div>
+        
+        <div class="chance-note" style="color: #888; margin-top: 10px;">Trilha sonora oficial do 23% de aproveitamento.</div>
+    </div>
+</div>
+
+<div class="container">
+
+  <div class="hero">
+    <div class="hero-badge">ATUALIZADO — RODADA 10 | BRASILEIRÃO 2026</div>
+    <span class="emoji-big">🅱️🅱️🅱️</span>
+    <h1>Chances do <span>Cruzeiro</span><br>ir pra Série B</h1>
+    <p class="hero-sub">Tri rebaixado! - Time Grade não cai</p>
+  </div>
+
+<div class="ticker">
+    <span class="ticker-inner">
+      ⚠️ Tretas no Morumbis: Lavagem de roupa suja vaza do vestiário &nbsp;•&nbsp; 
+      Jogador suspenso por chamar goleiro de mão de alface kkkkk &nbsp;•&nbsp; 
+      Lideranças em choque: elenco rachado entre experientes e novatos &nbsp;•&nbsp; 
+      Chora, não vou ligar &nbsp;•&nbsp;
+      ⚠️ Série B 2027 cada vez mais próxima!
+    </span>
+  </div>
+
+  <!-- STATS -->
+  <div class="section">
+    <div class="section-title">A situação atual</div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Colocação</div>
+        <div class="stat-value danger">18º</div>
+        <div class="stat-sub">Z4 do Rebaixamento</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Pontos em 10 jogos</div>
+        <div class="stat-value danger">7</div>
+        <div class="stat-sub">de 30 possíveis</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Aproveitamento</div>
+        <div class="stat-value danger">23%</div>
+        <div class="stat-sub">Histórico negativo</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Vitórias</div>
+        <div class="stat-value warn">1</div>
+        <div class="stat-sub">em 10 jogos</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Gols sofridos</div>
+        <div class="stat-value danger">20</div>
+        <div class="stat-sub">Pior defesa</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Derrotas fora</div>
+        <div class="stat-value danger">4</div>
+        <div class="stat-sub">em 4 tentativas</div>
+      </div>
+    </div>
+
+    <div class="section-title">Chances de cair</div>
+    <div class="chance-box">
+      <div class="chance-label">Probabilidade estimada de rebaixamento à Série B</div>
+      <div class="chance-pct">~72%</div>
+      <div class="chance-bar-track">
+        <div class="chance-bar-fill" style="width: 72%;"></div>
+      </div>
+      <div class="chance-note">Baseado no aproveitamento atual (23%) e histórico de times com 7 pts em 10 rodadas. Times com este aproveitamento neste ponto do campeonato caem em mais de 70% das vezes.</div>
+    </div>
+    <div class="chance-box">
+      <div class="chance-label">Pontos necessários para sair do Z4 (estimativa)</div>
+      <div class="chance-pct" style="color:#ffa726;">~42–45 pts</div>
+      <div class="chance-bar-track">
+        <div class="chance-bar-fill" style="width: 17%; background: #ffa726;"></div>
+      </div>
+      <div class="chance-note">O Cruzeiro precisaria de um aproveitamento de ~62% nos 28 jogos restantes — sendo que até agora fez apenas 23%.</div>
+    </div>
+  </div>
+ <div class="divider"></div>
+ <!-- TABELA -->
+ <div class="section">
+    <div class="section-title">Tabela — parte de baixo</div>
+    <table class="tabela">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Time</th>
+          <th>PTS</th>
+          <th>J</th>
+          <th>V</th>
+          <th>SG</th>
+          <th>Forma</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="color:#aaa;font-size:12px;">13</td>
+          <td>Internacional</td>
+          <td>12</td><td>10</td><td>3</td><td>-1</td>
+          <td>
+            <span class="form-dot d"></span><span class="form-dot v"></span>
+            <span class="form-dot v"></span><span class="form-dot e"></span>
+            <span class="form-dot v"></span>
+          </td>
+        </tr>
+        <tr>
+          <td style="color:#aaa;font-size:12px;">14</td>
+          <td>EC Vitória</td>
+          <td>11</td><td>9</td><td>3</td><td>-5</td>
+          <td>
+            <span class="form-dot v"></span><span class="form-dot d"></span>
+            <span class="form-dot v"></span><span class="form-dot d"></span>
+            <span class="form-dot e"></span>
+          </td>
+        </tr>
+        <tr>
+          <td style="color:#aaa;font-size:12px;">15</td>
+          <td>Santos</td>
+          <td>10</td><td>10</td><td>2</td><td>-3</td>
+          <td>
+            <span class="form-dot e"></span><span class="form-dot d"></span>
+            <span class="form-dot e"></span><span class="form-dot v"></span>
+            <span class="form-dot d"></span>
+          </td>
+        </tr>
+        <tr>
+          <td style="color:#aaa;font-size:12px;">16</td>
+          <td>Corinthians</td>
+          <td>10</td><td>10</td><td>2</td><td>-3</td>
+          <td>
+            <span class="form-dot e"></span><span class="form-dot e"></span>
+            <span class="form-dot e"></span><span class="form-dot d"></span>
+            <span class="form-dot d"></span>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="7" style="font-size:11px;color:#ef5350;padding:4px 8px;background:rgba(239,83,80,0.07);text-align:left;font-weight:500;">
+            ⬇ ZONA DE REBAIXAMENTO
+          </td>
+        </tr>
+        <tr class="z4">
+          <td>17</td>
+          <td>Chapecoense</td>
+          <td>8</td><td>9</td><td>1</td><td>-6</td>
+          <td>
+            <span class="form-dot e"></span><span class="form-dot e"></span>
+            <span class="form-dot d"></span><span class="form-dot d"></span>
+            <span class="form-dot e"></span>
+          </td>
+        </tr>
+        <tr class="z4">
+          <td>18</td>
+          <td>Remo</td>
+          <td>7</td><td>10</td><td>1</td><td>-7</td>
+          <td>
+            <span class="form-dot d"></span><span class="form-dot d"></span>
+            <span class="form-dot v"></span><span class="form-dot d"></span>
+            <span class="form-dot e"></span>
+          </td>
+        </tr>
+        <tr class="cruzeiro">
+          <td>19</td>
+          <td>🔵 Cruzeiro ⬇️</td>
+          <td>7</td><td>10</td><td>1</td><td>-8</td>
+          <td>
+            <span class="form-dot e"></span><span class="form-dot d"></span>
+            <span class="form-dot e"></span><span class="form-dot v"></span>
+            <span class="form-dot d"></span>
+          </td>
+        </tr>
+        <tr class="z4">
+          <td>20</td>
+          <td>Mirassol</td>
+          <td>6</td><td>9</td><td>1</td><td>-4</td>
+          <td>
+            <span class="form-dot d"></span><span class="form-dot d"></span>
+            <span class="form-dot d"></span><span class="form-dot d"></span>
+            <span class="form-dot d"></span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <p style="font-size:11px;color:#aaa;margin-top:8px;">🔴 Zona de Rebaixamento — Atualizado em 07/04/2026</p>
+  </div>
+
+<div class="section">
+    <div class="section-title">Crise no Vestiário</div>
+    <div class="termometro-container">
+      <div class="chance-label" style="font-weight: bold; color: #c62828;">🔥 NÍVEL DE TENSÃO: THIAGO NEVES 2.0</div>
+      <div class="chance-pct">95%</div>
+      <div class="chance-bar-track">
+        <div class="chance-bar-fill" style="width: 95%; background: linear-gradient(90deg, #ffa726, #ef5350);"></div>
+      </div>
+      <div class="chance-note">Vazamentos, "bicho" cortado e racha entre gerações. O clima é de "cada um por si".</div>
+    </div>
+  </div>
+<!-- NOTÍCIAS DA CRISE (MOVIDAS PRA CÁ) -->
+<div class="section">
+    <div class="section-title">Manchetes da crise</div>
+
+    <div class="news-item">
+      <span class="news-tag">FAKE NEWS</span>
+      <h3>Fabrício Bruno é acusado de evitar cabecear bolas após implante capilar</h3>
+      <p>Circulou nas redes que o zagueiro evitaria cabeceios por transplante capilar. Informação não confirmada virou piada entre torcedores.</p>
+      <a href="https://www.band.com.br/entretenimento/melhor-da-tarde/noticias/fabricio-bruno-e-acusado-de-parar-de-cabecear-bola-apos-implante-capilar-202604061502" target="_blank">Ver fonte</a>
+    </div>
+
+    <div class="news-item">
+      <span class="news-tag">VESTIÁRIO</span>
+      <h3>Walace compartilha vídeo chamando goleiro Matheus Cunha de "mão de jacaré"</h3>
+      <p>Discussão interna explodiu após crítica direta ao goleiro. Jogadores precisaram intervir para evitar agressão.</p>
+      <a href="https://br.bolavip.com/cruzeiro/walace-desrespeita-matheus-cunha-em-grupo-de-whatsapp-e-e-afastado-por-indisciplina-no-cruzeiro" target="_blank">Ver fonte</a>
+    </div>
+</div>
+
+<div class="divider"></div>
+  <div class="divider"></div>
+
+  <!-- PRÓXIMOS JOGOS -->
+  <div class="section">
+    <div class="section-title">Próximos jogos — agenda da queda</div>
+
+    <div class="jogo-card">
+      <div class="jogo-date">07/04<br>21h00</div>
+      <div class="jogo-teams">
+        Barcelona-EQU x <strong>Cruzeiro</strong>
+        <small>Libertadores R1 — Guayaquil</small>
+      </div>
+      <span class="jogo-badge hard">Fora</span>
+    </div>
+    <div class="jogo-card">
+      <div class="jogo-date">12/04<br>18h30</div>
+      <div class="jogo-teams">
+        <strong>Cruzeiro</strong> x Bragantino
+        <small>Rodada 11 — Mineirão</small>
+      </div>
+      <span class="jogo-badge mid">Casa</span>
+    </div>
+    <div class="jogo-card">
+      <div class="jogo-date">18/04<br>20h30</div>
+      <div class="jogo-teams">
+        <strong>Cruzeiro</strong> x Grêmio
+        <small>Rodada 12 — Mineirão</small>
+      </div>
+      <span class="jogo-badge mid">Casa</span>
+    </div>
+    <div class="jogo-card">
+      <div class="jogo-date">25/04<br>18h30</div>
+      <div class="jogo-teams">
+        Remo x <strong>Cruzeiro</strong>
+        <small>Rodada 13 — Belém</small>
+      </div>
+      <span class="jogo-badge hard">Fora</span>
+    </div>
+    <div class="jogo-card">
+      <div class="jogo-date">02/05<br>21h00</div>
+      <div class="jogo-teams">
+        <strong>Cruzeiro</strong> x Atlético-MG 🔥
+        <small>Rodada 14 — Clássico no Mineirão!</small>
+      </div>
+      <span class="jogo-badge hard">Clássico</span>
+    </div>
+    <div class="jogo-card">
+      <div class="jogo-date">16/05<br>17h00</div>
+      <div class="jogo-teams">
+        Palmeiras x <strong>Cruzeiro</strong>
+        <small>Rodada 16 — Allianz Parque</small>
+      </div>
+      <span class="jogo-badge hard">Líder</span>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+ <div class="footer">
+    <p>Feito com muito schadenfreude por um rival satisfeito.</p>
+    <p style="margin-top:8px;"><strong>Série B 2027</strong> — Arerê, o Cruzeiro vai jogar a Série B! 🐺⬇️</p>
+    <p style="margin-top:8px;font-size:11px;opacity:0.6;">Dados: Brasileirão 2026 • Rodada 10 • Abril/2026</p>
+  </div>
+
+</div>
+
+
+<script>
+  // Configuração das faixas (Adicione os nomes dos seus arquivos aqui)
+  const playlist = [
+    { nome: "Hoje é uma noite especial", arquivo: "noite.mp3" },
+    { nome: "Fala Zezé", arquivo: "zeze.mp3" },
+    { nome: "Chora, não vou ligar", arquivo: "chora.mp3" }
+  ];
+
+  let indiceAtual = 0;
+  const audio = document.getElementById('playerAudio');
+  const source = document.getElementById('audioSource');
+  const trackName = document.getElementById('track-name');
+  const btnPlay = document.getElementById('btnPlay');
+
+  function carregarFaixa(index) {
+    indiceAtual = index;
+    if (indiceAtual < 0) indiceAtual = playlist.length - 1;
+    if (indiceAtual >= playlist.length) indiceAtual = 0;
+
+    source.src = playlist[indiceAtual].arquivo;
+    trackName.innerText = "Tocando: " + playlist[indiceAtual].nome;
+    audio.load();
+  }
+
+  function togglePlay() {
+    if (audio.paused) {
+      if (trackName.innerText === "Aguardando Play...") carregarFaixa(0);
+      audio.play();
+      btnPlay.innerText = "⏸";
+    } else {
+      audio.pause();
+      btnPlay.innerText = "▶";
+    }
+  }
+
+  function mudarFaixa(direcao) {
+    carregarFaixa(indiceAtual + direcao);
+    audio.play();
+    btnPlay.innerText = "⏸";
+  }
+
+  // Função original de alerta
+  function criseAleatoria(){
+    const frases = [
+      "🔥 Vestiário colapsando",
+      "💀 Rebaixamento inevitável",
+      "😱 Torcida em revolta total",
+      "📉 Queda histórica em 19º lugar"
+    ];
+    alert(frases[Math.floor(Math.random()*frases.length)]);
+  }
+</script>
+
+</body>
+</html>
